@@ -1,0 +1,47 @@
+# .NET builds, local checks and release packages
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+win-x64/
+checks/
+checks.txt
+TestResults/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.7z
+SHA256SUMS.txt
+
+# Console reports, logs and personal screenshots
+*.csv
+*.log
+*.png
+!/preview.png
+*.jpg
+*.jpeg
+*.webp
+*.dmp
+
+# Local configuration and credentials
+.env
+.env.*
+*.local.json
+secrets.json
+*.pfx
+*.p12
+*.pem
+*.key
+*.pubxml
+
+# Editor and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+Thumbs.db
+Desktop.ini
+.DS_Store

@@ -1,0 +1,87 @@
+PS5_Duplicate_Finder 1.0.0
+Windows x64 • Read-only desktop app for PS5Upload
+
+See each copy of a game or app on its own row. Check which folder your
+console uses, compare duplicate folders, and export the current view to CSV.
+
+Getting started
+
+1. Install the .NET 9 Desktop Runtime for Windows x64 if it is missing.
+   https://dotnet.microsoft.com/download/dotnet/9.0
+2. Open PS5Upload on this PC and connect your PS5.
+3. Extract the ZIP if needed and launch PS5_Duplicate_Finder.exe.
+4. If PS5Upload has exactly one saved console with a private IPv4 address,
+   the scan starts automatically. Otherwise, enter the PS5 address in
+   Options and select Apply and scan.
+
+The app talks to the local PS5Upload API on 127.0.0.1, port 19113 by
+default. You can change the port, target console, additional folder, and
+large game comparison setting in Options for the current session.
+Tested with PS5Upload 14.0.15. PS5Upload is a separate application.
+
+Reading the results
+
+• Home screen marks the location associated with a registered title.
+  A hidden icon can still have a registered link.
+• Duplicate marks a folder whose files are all present in the linked
+  copy at the same relative paths and sizes. For each nonempty file,
+  the app compares BLAKE3 hashes computed on the console. The linked
+  copy can contain additional files, such as preferences or logs.
+• Select a red row to see both paths. Copy path copies the selected
+  location. The Keep line identifies the copy linked to the home screen.
+• Unverified indicates that the app could not confirm a duplicate.
+  In Options, enable Include large games in comparisons to check copies
+  over 512 MiB or 400 files. This can slow down other transfers.
+• Different copy means some files differ. Unlinked means the home screen
+  list contains no link to the folder. Neither status proves a folder is
+  safe to remove.
+• Unknown path means the source or link could not be confirmed.
+  A dash indicates an unknown or excluded size.
+• Transfer indicates a temporary .ava-part folder from an active or
+  interrupted upload.
+
+Coverage and limits
+
+The scanner looks in common game folders on /data, /mnt/usbN and
+/mnt/extN, plus accessible locations reported by PS5Upload. Enter a full
+path such as /data/MyGames in Options to include another folder. The
+scanner warns when it reaches 5,000 folders or 12 levels of nesting.
+
+Only extracted game folders with valid metadata and an executable can
+qualify as duplicates. The estimate excludes detected save folders,
+incomplete transfers, packages and disk images. It adds logical file
+sizes. Shared storage, hard links and later changes can affect the
+space actually freed. Scan again after a transfer finishes.
+
+Privacy
+
+PS5_Duplicate_Finder cannot delete, move or edit files on your PS5.
+It retrieves metadata and icons via PS5Upload. It does not download game
+files to compare them. A CSV export includes the console address, paths
+and title names. Review it before sharing. Keep personal screenshots
+and reports out of public releases.
+
+Shortcuts
+
+F5       Scan again
+Esc      Stop the scan or close Options
+Ctrl+F   Search by name, ID, path or status
+Ctrl+C   Copy the selected path while the list has focus
+
+Click a column heading to sort. CSV exports only the rows in the current
+view. Stopping a scan may leave a file comparison running briefly on the
+console.
+
+Building from source
+
+On Windows x64 with the .NET 9 SDK, run these PowerShell commands from
+the repository root to build and package the app with this guide and
+the MIT license.
+
+    dotnet publish .\src\PS5_Duplicate_Finder.csproj -c Release -o .\win-x64
+    Copy-Item -LiteralPath .\USER-GUIDE.txt, .\LICENSE -Destination .\win-x64
+
+To test without a console, run the following command and look for PASS
+in checks\checks.txt.
+
+    dotnet run --project .\src\PS5_Duplicate_Finder.csproj -c Debug -- --test .\checks

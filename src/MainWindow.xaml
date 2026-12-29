@@ -1,0 +1,253 @@
+<Window x:Class="PS5_Duplicate_Finder.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="PS5_Duplicate_Finder" Language="en-US" Width="1210" Height="835"
+ MinWidth="980" MinHeight="660" WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+ Background="#0D111B" Foreground="#F3F5FA" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+ Loaded="OnLoaded" Closing="OnClosing" PreviewKeyDown="KeyPressed">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Subtle" Color="#A2AEC4"/>
+  <SolidColorBrush x:Key="Edge" Color="#283346"/>
+  <SolidColorBrush x:Key="Teal" Color="#68E4CD"/>
+  <Style TargetType="ToolTip"><Setter Property="FontSize" Value="13"/><Setter Property="MaxWidth" Value="740"/></Style>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="#1C2535"/><Setter Property="Foreground" Value="#E6ECF7"/>
+   <Setter Property="BorderBrush" Value="#324056"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Cursor" Value="Hand"/><Setter Property="Padding" Value="15,8"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Height" Value="38"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+    <Border x:Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+     BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" CornerRadius="8">
+     <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#84DEDA"/><Setter TargetName="Box" Property="Opacity" Value=".88"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#FFFFFF"/></Trigger>
+     <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".62"/></Trigger>
+     <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".42"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{StaticResource Teal}"/><Setter Property="BorderBrush" Value="#82ECD5"/><Setter Property="Foreground" Value="#062722"/>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Background" Value="#101724"/><Setter Property="Foreground" Value="White"/><Setter Property="CaretBrush" Value="#92EBDD"/>
+   <Setter Property="Padding" Value="10,6"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Height" Value="38"/>
+   <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="Template">
+    <Setter.Value><ControlTemplate TargetType="TextBox"><Border x:Name="Input" Background="{TemplateBinding Background}"
+      BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+     <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+    </Border><ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True">
+     <Setter TargetName="Input" Property="BorderBrush" Value="#5FD6C7"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="RadioButton">
+   <Setter Property="Foreground" Value="#B2BED3"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Height" Value="34"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+    <Border x:Name="Chip" Background="Transparent" CornerRadius="7" Padding="14,6" BorderThickness="1" BorderBrush="Transparent">
+     <ContentPresenter VerticalAlignment="Center"/>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="#232C3D"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Chip" Property="Background" Value="#2C394D"/><Setter Property="Foreground" Value="White"/></Trigger>
+     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#86E4D8"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></Setter.Value></Setter>
+  </Style>
+  <Style TargetType="ScrollBar">
+   <Setter Property="Width" Value="11"/><Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="ScrollBar">
+     <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+      <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0"/></Track.DecreaseRepeatButton>
+      <Track.Thumb><Thumb><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#44546C" CornerRadius="4" Margin="2"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+      <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0"/></Track.IncreaseRepeatButton>
+     </Track>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Pane" TargetType="Border">
+   <Setter Property="CornerRadius" Value="12"/><Setter Property="Background" Value="#151D2B"/>
+   <Setter Property="BorderBrush" Value="{StaticResource Edge}"/><Setter Property="BorderThickness" Value="1"/>
+  </Style>
+  <Style x:Key="Metric" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="25"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="0,2,0,0"/>
+  </Style>
+  <Style x:Key="Note" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{StaticResource Subtle}"/><Setter Property="FontSize" Value="13"/>
+  </Style>
+  <Style x:Key="Heading" TargetType="TextBlock" BasedOn="{StaticResource Note}">
+   <Setter Property="FontSize" Value="12"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="Glyph" TargetType="TextBlock">
+   <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="FontSize" Value="16"/>
+  </Style>
+  <Style x:Key="Medal" TargetType="Border">
+   <Setter Property="Width" Value="38"/><Setter Property="Height" Value="38"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Margin" Value="0,0,14,0"/>
+  </Style>
+ </Window.Resources>
+ <Grid Background="#0D111B">
+  <Grid Margin="26,20,26,12">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+   </Grid.RowDefinitions>
+   <DockPanel LastChildFill="False">
+    <Border Background="#183937" CornerRadius="12" Width="46" Height="46" Margin="0,0,14,0">
+     <Path Data="M2,9 L16,2 30,9 16,16 Z M2,16 L16,23 30,16 M2,23 L16,30 30,23"
+      StrokeThickness="2.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="#6BF1D6" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    </Border>
+    <StackPanel VerticalAlignment="Center"><TextBlock Text="PS5_Duplicate_Finder" FontWeight="SemiBold" FontSize="24"/>
+     <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+      <Ellipse x:Name="Light" Fill="#A5AEC2" Width="7" Height="7" Margin="1,1,7,0"/>
+      <TextBlock x:Name="Connection" Style="{StaticResource Note}" Text="PS5Upload"/>
+     </StackPanel>
+    </StackPanel>
+    <Button x:Name="Start" Click="Analyze" Style="{StaticResource Primary}" DockPanel.Dock="Right" MinWidth="126" ToolTip="Press F5 to scan or Esc to stop">
+     <StackPanel Orientation="Horizontal"><TextBlock x:Name="RunGlyph" Text="&#xE72C;" Style="{StaticResource Glyph}" Margin="0,0,9,0"/>
+      <TextBlock x:Name="RunLabel" Text="Scan"/></StackPanel></Button>
+    <Button DockPanel.Dock="Right" x:Name="Settings" Margin="0,0,10,0" Click="ShowSettings" ToolTip="Connection and scan settings">
+     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE713;" Margin="0,0,9,0"/><TextBlock Text="Options"/></StackPanel>
+    </Button>
+   </DockPanel>
+   <Grid Grid.Row="1" Margin="0,20,0,18">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="0.85*"/><ColumnDefinition Width="0.93*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
+    <Border Style="{StaticResource Pane}" Padding="16,13" Margin="0,0,6,0">
+     <StackPanel Orientation="Horizontal">
+      <Border Style="{StaticResource Medal}" Background="#223253"><TextBlock Text="&#xECA5;" Style="{StaticResource Glyph}" Foreground="#98BEFF" HorizontalAlignment="Center"/></Border>
+      <StackPanel><TextBlock Style="{StaticResource Note}" Text="Titles found"/><TextBlock x:Name="TitleCount" Text="—" Style="{StaticResource Metric}"/></StackPanel></StackPanel>
+    </Border>
+    <Border Grid.Column="1" Style="{StaticResource Pane}" Padding="16,13" Margin="6,0">
+     <StackPanel Orientation="Horizontal">
+      <Border Style="{StaticResource Medal}" Background="#412732"><TextBlock Text="&#xE8C8;" Style="{StaticResource Glyph}" Foreground="#FF929B" HorizontalAlignment="Center"/></Border>
+      <StackPanel><TextBlock Style="{StaticResource Note}" Text="Verified duplicates"/><TextBlock x:Name="DupeCount" Text="—" Style="{StaticResource Metric}" Foreground="#FF8C96"/></StackPanel></StackPanel>
+    </Border>
+    <Border Grid.Column="2" Style="{StaticResource Pane}" Padding="16,13" Margin="6,0" ToolTip="Total file size of verified duplicates. Actual disk space may vary.">
+     <StackPanel Orientation="Horizontal">
+      <Border Style="{StaticResource Medal}" Background="#173736"><TextBlock Text="&#xE74A;" Style="{StaticResource Glyph}" Foreground="#68E4CD" HorizontalAlignment="Center"/></Border>
+      <StackPanel><TextBlock Style="{StaticResource Note}" Text="Est. recoverable"/><TextBlock x:Name="Space" Text="—" Style="{StaticResource Metric}" Foreground="#68E4CD"/></StackPanel></StackPanel>
+    </Border>
+    <Border Grid.Column="3" Style="{StaticResource Pane}" Padding="16,13" Margin="6,0,0,0" ToolTip="Free space reported by PS5Upload on /data">
+     <StackPanel Orientation="Horizontal">
+      <Border Style="{StaticResource Medal}" Background="#302A4D"><TextBlock Text="&#xEDA2;" Style="{StaticResource Glyph}" Foreground="#C1ADFF" HorizontalAlignment="Center"/></Border>
+      <StackPanel><TextBlock Style="{StaticResource Note}" Text="Free on /data"/><TextBlock x:Name="Free" Text="—" Style="{StaticResource Metric}"/></StackPanel></StackPanel>
+    </Border>
+   </Grid>
+   <DockPanel Grid.Row="2" LastChildFill="False" Margin="0,0,0,12">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+     <RadioButton x:Name="All" Content="All" IsChecked="True" Checked="FilterChanged"/>
+     <RadioButton x:Name="Dupes" Content="Duplicates" Checked="FilterChanged"/>
+     <RadioButton x:Name="Review" Content="Review" Checked="FilterChanged"/>
+     <RadioButton x:Name="Linked" Content="Home screen" Checked="FilterChanged"/>
+    </StackPanel>
+    <Button DockPanel.Dock="Right" x:Name="Export" Click="ExportCsv" IsEnabled="False" Margin="10,0,0,0" ToolTip="Export visible rows to CSV">
+     <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" Margin="0,0,8,0"/><TextBlock Text="CSV"/></StackPanel>
+    </Button>
+    <Grid DockPanel.Dock="Right" Width="254">
+     <TextBox x:Name="Search" TextChanged="FilterChanged" Padding="36,6,24,6" ToolTip="Name, title ID or path (Ctrl+F)"/>
+     <TextBlock Text="&#xE721;" FontSize="14" Style="{StaticResource Glyph}" Foreground="#B3BFD2" IsHitTestVisible="False" Margin="12,0,0,0"/>
+     <TextBlock x:Name="Hint" VerticalAlignment="Center" Margin="37,0,0,0" Style="{StaticResource Note}" IsHitTestVisible="False" Text="Name, title ID or path…"/>
+     <Button x:Name="Clear" Content="×" Height="24" Width="24" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" Margin="0,0,4,0" Click="ClearSearch" Visibility="Collapsed"/>
+    </Grid>
+   </DockPanel>
+   <Border Grid.Row="3" Style="{StaticResource Pane}" Background="#121926">
+    <Grid>
+     <Grid.RowDefinitions><RowDefinition Height="38"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <Border CornerRadius="11,11,0,0" Background="#192233" Padding="19,0,31,0" BorderBrush="{StaticResource Edge}" BorderThickness="0,0,0,1">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition Width="27*"/><ColumnDefinition Width="48*"/><ColumnDefinition Width="144"/><ColumnDefinition Width="109"/></Grid.ColumnDefinitions>
+       <TextBlock Style="{StaticResource Heading}" MouseLeftButtonDown="Sort" Tag="name" Cursor="Hand" ToolTip="Sort by title" Text="TITLE  ↕"/>
+       <TextBlock Grid.Column="1" Style="{StaticResource Heading}" MouseLeftButtonDown="Sort" Tag="path" Cursor="Hand" ToolTip="Sort by location" Text="LOCATION ON PS5  ↕"/>
+       <TextBlock Grid.Column="2" Style="{StaticResource Heading}" MouseLeftButtonDown="Sort" Tag="state" Cursor="Hand" ToolTip="Sort by status" Text="STATUS  ↕"/>
+       <TextBlock Grid.Column="3" Style="{StaticResource Heading}" MouseLeftButtonDown="Sort" Tag="size" Cursor="Hand" ToolTip="Sort by size" TextAlignment="Right" Text="SIZE  ↕"/>
+      </Grid>
+     </Border>
+     <ListBox Grid.Row="1" Name="ItemsView" SelectionChanged="SelectedRow" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+      ScrollViewer.VerticalScrollBarVisibility="Visible" Background="Transparent" BorderThickness="0" Foreground="White"
+      HorizontalContentAlignment="Stretch" VirtualizingPanel.ScrollUnit="Pixel" Margin="0,0,0,4">
+      <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem">
+       <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border BorderBrush="#222D40" BorderThickness="0,0,0,1" Background="{Binding Tint}">
+         <Border x:Name="Hover" BorderThickness="3,0,0,0" BorderBrush="{Binding Line}" Padding="16,9,20,9" Background="Transparent">
+          <ContentPresenter/>
+         </Border>
+        </Border>
+        <ControlTemplate.Triggers>
+         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Hover" Property="Background" Value="#0DFFFFFF"/></Trigger>
+         <Trigger Property="IsSelected" Value="True"><Setter TargetName="Hover" Property="BorderBrush" Value="{Binding Accent}"/><Setter TargetName="Hover" Property="Background" Value="#11ACD8FC"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+      </Style></ListBox.ItemContainerStyle>
+      <ListBox.ItemTemplate><DataTemplate>
+       <Grid Height="42" ToolTip="{Binding Explain}">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="27*"/><ColumnDefinition Width="48*"/><ColumnDefinition Width="144"/><ColumnDefinition Width="109"/></Grid.ColumnDefinitions>
+        <DockPanel Margin="0,0,11,0">
+         <Grid Width="40" Height="40" Margin="0,0,12,0">
+          <Border Background="#263348" CornerRadius="8"><TextBlock Text="{Binding Symbol}" Foreground="#ABC2DD" HorizontalAlignment="Center" Style="{StaticResource Glyph}"/></Border>
+          <Border CornerRadius="8"><Border.Background><ImageBrush ImageSource="{Binding Cover}" Stretch="UniformToFill"/></Border.Background></Border>
+         </Grid>
+         <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+          <TextBlock Text="{Binding Id}" Style="{StaticResource Note}" FontSize="12" Margin="0,2,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{Binding Location}" Foreground="#C1CADB" FontFamily="Consolas" FontSize="13"
+         TextTrimming="CharacterEllipsis" ToolTip="{Binding Location}" Margin="0,0,14,0"/>
+        <Border Grid.Column="2" CornerRadius="6" Background="{Binding Chip}" HorizontalAlignment="Left" VerticalAlignment="Center" Padding="9,4">
+         <TextBlock Text="{Binding State}" Foreground="{Binding Accent}" FontWeight="SemiBold" FontSize="12"/>
+        </Border>
+        <TextBlock Grid.Column="3" Text="{Binding Size}" Foreground="{Binding AmountColor}" TextAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold"/>
+       </Grid>
+      </DataTemplate></ListBox.ItemTemplate>
+     </ListBox>
+     <StackPanel x:Name="Empty" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+      <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="32" Foreground="#7891AD" HorizontalAlignment="Center" Text="&#xE8B7;"/>
+      <TextBlock x:Name="EmptyTitle" Margin="0,14,0,6" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" Text="Ready to scan"/>
+      <TextBlock x:Name="EmptyText" MaxWidth="670" TextWrapping="Wrap" TextAlignment="Center" Style="{StaticResource Note}" Text="Open PS5Upload and connect your console."/>
+     </StackPanel>
+    </Grid>
+   </Border>
+   <Border Grid.Row="4" x:Name="Detail" Style="{StaticResource Pane}" Padding="16,12" Margin="0,12,0,0" Visibility="Collapsed">
+    <DockPanel>
+     <Button DockPanel.Dock="Right" x:Name="Copy" Click="CopyPath" Margin="12,0,0,0" MinWidth="135" ToolTip="Copy selected path (Ctrl+C)">
+      <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE8C8;" Margin="0,0,8,0"/><TextBlock x:Name="CopyLabel" Text="Copy path"/></StackPanel>
+     </Button>
+     <StackPanel>
+      <TextBlock x:Name="Why" FontWeight="SemiBold" TextWrapping="Wrap" FontSize="13"/>
+      <TextBlock x:Name="FullPath" FontFamily="Consolas" Margin="0,5,0,0" Foreground="#CFD9ED" FontSize="13" TextWrapping="Wrap"/>
+      <TextBlock x:Name="Keep" Foreground="#74E3CB" FontSize="13" TextWrapping="Wrap" Margin="0,3,0,0"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Row="5" Margin="0,10,0,0">
+    <DockPanel>
+     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" Margin="8,0,0,0">
+      <TextBlock Style="{StaticResource Glyph}" FontSize="13" Foreground="#7DDBC7" Text="&#xE72E;" Margin="0,0,7,0"/>
+      <TextBlock Text="Read-only" Style="{StaticResource Note}" VerticalAlignment="Center"/>
+     </StackPanel>
+     <Button DockPanel.Dock="Right" Name="Notes" Height="24" Padding="10,0" FontSize="12" Margin="0,0,12,0" Click="SeeNotes" Visibility="Collapsed" Foreground="#FFD184"/>
+     <TextBlock Name="StatusText" Style="{StaticResource Note}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MinHeight="21" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+    </DockPanel>
+   </Grid>
+   <ProgressBar Grid.Row="6" x:Name="Progress" IsIndeterminate="True" Foreground="#5BD4BF" Background="#253146" Height="3" Visibility="Hidden" Margin="0,5,0,0" BorderThickness="0"/>
+  </Grid>
+  <Border x:Name="Options" Background="#AD02060C" Visibility="Collapsed" FocusManager.IsFocusScope="True" KeyboardNavigation.TabNavigation="Cycle">
+   <Border Width="503" VerticalAlignment="Center" Padding="25" Style="{StaticResource Pane}" Background="#182130">
+    <StackPanel>
+     <TextBlock Text="Scan settings" FontSize="21" FontWeight="SemiBold" Margin="0,0,0,17"/>
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="175"/></Grid.ColumnDefinitions>
+      <StackPanel Margin="0,0,14,0"><TextBlock Text="PS5 IP address" Margin="0,0,0,7"/><TextBox Name="Ip" Text="" MaxLength="15"/></StackPanel>
+      <StackPanel Grid.Column="1"><TextBlock Text="Local PS5Upload port" Margin="0,0,0,7"/><TextBox Name="Port" Text="19113" MaxLength="5"/></StackPanel>
+     </Grid>
+     <TextBlock Text="Additional PS5 folder (optional)" Margin="0,16,0,7"/>
+     <TextBox Name="Extra" MaxLength="450" ToolTip="Full path under /data, /mnt/usb0 or /mnt/ext1"/>
+     <TextBlock Style="{StaticResource Note}" Margin="0,7,0,18" TextWrapping="Wrap" Text="The scan already includes common game folders and locations linked to home screen icons."/>
+     <CheckBox Name="Large" Foreground="White" FontWeight="SemiBold" Content="Include large games in comparisons"/>
+     <TextBlock Style="{StaticResource Note}" Margin="21,5,0,18" TextWrapping="Wrap" Text="Check copies larger than 512 MiB or containing more than 400 files. Comparing files on the console can slow down transfers."/>
+     <TextBlock Name="SettingsError" Foreground="#FF9EA8" TextWrapping="Wrap"/>
+     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button Click="HideSettings" Content="Cancel" Margin="0,0,9,0"/><Button Content="Apply and scan" Style="{StaticResource Primary}" Click="ConfirmSettings"/>
+     </StackPanel>
+    </StackPanel>
+   </Border>
+  </Border>
+ </Grid>
+</Window>

@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <DebugType>none</DebugType>
+    <NuGetAudit>false</NuGetAudit>
+    <AssemblyName>PS5_Duplicate_Finder</AssemblyName>
+    <RootNamespace>PS5_Duplicate_Finder</RootNamespace>
+    <Product>PS5_Duplicate_Finder</Product>
+    <Description>Find and verify duplicate game folders on a PS5 using PS5Upload in read-only mode.</Description>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <ApplicationIcon>PS5_Duplicate_Finder.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <RestoreSources>$(MSBuildThisFileDirectory)</RestoreSources>
+  </PropertyGroup>
+</Project>
