@@ -1,58 +1,58 @@
 # PS5_Duplicate_Finder
 
-[English user guide](USER-GUIDE.txt) · [Licence MIT](LICENSE)
+[Download for Windows x64](https://github.com/sebedard-creator/PS5_Duplicate_Finder/releases/latest) · [User guide](USER-GUIDE.txt) · [MIT license](LICENSE)
 
-PS5_Duplicate_Finder repère les copies d’un jeu ou d’une application sur une PS5 et indique quel dossier est lié à l’écran d’accueil. L’application fonctionne sous Windows x64 avec [PS5Upload](https://github.com/phantomptr/ps5upload). Elle accède à la console **en lecture seule**.
+PS5_Duplicate_Finder finds duplicate games and apps on your PS5 and shows which folder the home screen uses. It runs on Windows x64 and uses [PS5Upload](https://github.com/phantomptr/ps5upload) to access your console in **read-only mode**.
 
-![Exemple avec deux copies d’Orbit Lab. La ligne rouge indique le doublon et la ligne Keep montre le dossier lié à l’écran d’accueil.](preview.png)
+![Two copies of Orbit Lab. The red row marks the duplicate. The Keep line shows the folder linked to the home screen.](preview.png)
 
-*Les titres, les chemins et l’adresse de cet aperçu sont fictifs.*
+*The titles, paths and console address in this screenshot are fictional.*
 
-## Première analyse
+## Run your first scan
 
-1. Installez le [runtime .NET Desktop 9 pour Windows x64](https://dotnet.microsoft.com/download/dotnet/9.0). Si vous partez des sources, suivez les [étapes de compilation](#compiler-sous-windows-x64).
-2. Ouvrez PS5Upload sur le même PC et connectez votre console.
-3. Lancez `PS5_Duplicate_Finder.exe`. Si PS5Upload connaît une seule console avec une adresse IPv4 privée, l’analyse démarre automatiquement. Sinon, ouvrez **Options**, entrez l’adresse affichée par PS5Upload et cliquez sur **Apply and scan**.
-4. Ouvrez **Duplicates** et sélectionnez une ligne rouge. Le premier chemin indique la copie détectée. La ligne **Keep** indique le dossier utilisé par l’écran d’accueil.
+1. Install the [.NET 9 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/download/dotnet/9.0). Download and extract the Windows ZIP from the [latest release](https://github.com/sebedard-creator/PS5_Duplicate_Finder/releases/latest), or [build from source](#build-on-windows-x64).
+2. Open PS5Upload on the same PC and connect your console.
+3. Launch `PS5_Duplicate_Finder.exe`. If PS5Upload has exactly one saved console with a private IPv4 address, the scan starts automatically. Otherwise, open **Options**, enter the address shown in PS5Upload and select **Apply and scan**.
+4. Open **Duplicates** and select a red row. The first path identifies the duplicate. The **Keep** line shows the folder your PS5 home screen uses.
 
-L’interface est en anglais. **F5** relance l’analyse, **Échap** l’interrompt, **Ctrl+F** lance une recherche et **Ctrl+C** copie le chemin sélectionné dans la liste.
+The interface is in English. Press **F5** to scan again, **Esc** to stop, **Ctrl+F** to search or **Ctrl+C** to copy the selected path while the list has focus.
 
-## Interpréter les résultats
+## Read the results
 
-| Vue | Ce qu’elle indique |
+| View | What it shows |
 | --- | --- |
-| **Duplicates** | Copies vérifiées par rapport à un unique dossier de référence lié à l’écran d’accueil. |
-| **Home screen** | Titres enregistrés sur la console. Si le chemin est inconnu, l’application n’a pas pu confirmer l’emplacement. |
-| **Review** | Dossiers incomplets, différents, sans lien confirmé ou en attente de comparaison. Vérifiez-les individuellement avant toute intervention. |
+| **Duplicates** | Copies verified against a single reference folder linked to the home screen. |
+| **Home screen** | Titles registered on the console. An unknown path means the app could not confirm the location. |
+| **Review** | Incomplete folders, copies that differ, folders without a confirmed link and copies awaiting comparison. Check each one before taking action. |
 
-Pour confirmer un doublon, chaque fichier de la copie doit exister au même chemin relatif et avoir la même taille dans le dossier de référence. PS5Upload calcule les empreintes BLAKE3 des fichiers non vides sur la console. Le dossier de référence peut contenir des fichiers supplémentaires.
+To qualify as a duplicate, every file in the candidate folder must exist at the same relative path and have the same size in the reference folder. For each nonempty file, the app compares BLAKE3 hashes calculated on the console by PS5Upload. The reference folder can contain additional files.
 
-**Est. recoverable** additionne les tailles logiques des doublons vérifiés. L’espace réellement récupérable peut varier, notamment si des fichiers sont partagés. Les sauvegardes repérées, les transferts incomplets, les paquets et les images disque sont exclus de cette estimation.
+**Est. recoverable** adds up the logical sizes of verified duplicates. The actual space you can recover may vary, especially when files are shared. The estimate excludes detected save data, incomplete transfers, packages and disk images.
 
-## Périmètre et réglages
+## Scan coverage and settings
 
-- L’analyse couvre les dossiers de jeux usuels sous `/data`, `/mnt/usbN` et `/mnt/extN`, ainsi que les chemins accessibles signalés par PS5Upload. Dans **Options**, vous pouvez ajouter un dossier, par exemple `/data/MyGames`.
-- Pour une copie dépassant 512 Mio ou 400 fichiers, activez **Include large games in comparisons**. La comparaison peut ralentir les transferts.
-- Un avertissement signale une analyse partielle si le parcours dépasse 5 000 dossiers ou 12 niveaux de profondeur.
+- The scanner checks common game folders under `/data`, `/mnt/usbN` and `/mnt/extN`, along with accessible paths reported by PS5Upload. In **Options**, you can add one more folder, such as `/data/MyGames`.
+- To check copies larger than 512 MiB or containing more than 400 files, enable **Include large games in comparisons**. This can slow down transfers.
+- The app warns you about a partial scan if it encounters more than 5,000 folders or goes beyond 12 levels of nesting.
 
-## Confidentialité
+## Privacy
 
-L’application communique avec l’API locale de PS5Upload sur `127.0.0.1` (port `19113` par défaut). Les réglages saisis restent en mémoire pendant la session. La comparaison des fichiers se fait sans les télécharger sur le PC.
+The app connects to the local PS5Upload API at `127.0.0.1` on port `19113` by default. Settings stay in memory for the current session. The app compares game files without downloading them to your PC.
 
-**CSV** exporte les lignes visibles, y compris l’adresse de la console, les titres et les chemins. Gardez vos exports, captures personnelles et journaux hors du dépôt. Pour partager une capture d’exemple, utilisez la commande `--preview` ci-dessous.
+**CSV** exports the visible rows, including the console address, titles and paths. Keep your exports, personal screenshots and logs out of the repository. To share a sample screenshot, use the `--preview` command below.
 
-## Compiler sous Windows x64
+## Build on Windows x64
 
-Installez le [SDK .NET 9](https://dotnet.microsoft.com/download/dotnet/9.0) avec la prise en charge de WPF. Depuis la racine du dépôt, exécutez ces commandes dans PowerShell.
+Install the [.NET 9 SDK](https://dotnet.microsoft.com/download/dotnet/9.0) with WPF support. Run these PowerShell commands from the repository root.
 
 ```powershell
 dotnet publish .\src\PS5_Duplicate_Finder.csproj -c Release -o .\win-x64
 Copy-Item -LiteralPath .\USER-GUIDE.txt, .\LICENSE -Destination .\win-x64
 ```
 
-Le dossier `win-x64` contient l’exécutable `PS5_Duplicate_Finder.exe`, le guide et la licence. Le runtime .NET Desktop 9 doit être installé sur le PC qui exécute l’application.
+The `win-x64` folder contains `PS5_Duplicate_Finder.exe`, the user guide and the license. The PC running the app needs the .NET 9 Desktop Runtime.
 
-## Tester sans console
+## Test without a console
 
 ```powershell
 dotnet run --project .\src\PS5_Duplicate_Finder.csproj -c Debug -- --test .\checks
@@ -61,8 +61,8 @@ dotnet run --project .\src\PS5_Duplicate_Finder.csproj -c Debug -- --preview .\c
 Get-Content .\checks\checks.txt
 ```
 
-Chaque commande de test écrit `PASS` dans `checks/checks.txt` en cas de succès. La seconde vérifie aussi les filtres de la fenêtre et produit `checks/preview.png` à partir de données fictives. Ces commandes sont réservées à la configuration Debug.
+Each successful run writes `PASS` to `checks/checks.txt`. The second run also tests the window filters and generates `checks/preview.png` using fictional data. Both commands require a Debug build.
 
-## Licence
+## License
 
-Le code de PS5_Duplicate_Finder est distribué sous [licence MIT](LICENSE). PS5Upload est une application distincte.
+PS5_Duplicate_Finder is available under the [MIT license](LICENSE). PS5Upload is a separate application.
